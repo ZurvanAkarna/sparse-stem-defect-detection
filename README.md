@@ -25,7 +25,7 @@ Each image contributes one complete view and five masks at each of five sparse b
 
 At 25% retained, Graph led Adaptive by **3.22 F1 percentage points** (95% paired image bootstrap interval +2.01 to +4.88). All repeats of an image stay together in the bootstrap. The split holds out original images. Acquisition sequence IDs were unavailable.
 
-![Location F1, precision, recall and matched localization error versus pixels retained](figures/performance.png)
+![Location F1, precision, recall and matched localization error versus pixels retained](performance.png)
 
 ### Which defects are missed?
 
