@@ -6,11 +6,53 @@ Can a detector locate a missing or partially occupied column using only the pixe
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ZurvanAkarna/sparse-stem-defect-detection/blob/main/colab.ipynb)
 
+## Results on ten held-out WSe₂ images
+
+**Graph achieved the highest location F1 at every measurement budget.** With 25% of pixels retained, Graph found 84.51% of annotated defects and Adaptive found 77.33%. Adaptive had higher precision at that budget (90.50% versus 88.83%). Adaptive estimates its parameters from the measurements and requires no labeled training images.
+
+### Pooled defect location F1 (%)
+
+| Pixels retained | Adaptive | Graph | Interpolation + Adaptive | FSHNet Native + Adaptive | FSHNet Half + Adaptive |
+|---:|---:|---:|---:|---:|---:|
+| 100% | 96.92 | **98.70** | — | — | — |
+| 75% | 97.54 | **98.00** | 97.52 | 96.63 | 49.91 |
+| 50% | 95.52 | **96.44** | 94.59 | 90.84 | 66.84 |
+| 25% | 83.40 | **86.62** | 74.20 | 6.18 | 64.50 |
+| 12.5% | 58.11 | **67.42** | 23.50 | 0.00 | 0.65 |
+| 6.25% | 14.46 | **46.10** | 0.00 | 0.00 | 8.33 |
+
+Each image contributes one complete view and five masks at each of five sparse budgets. This gives **260 views and 1,270 pipeline evaluations** across 1,530 annotated locations. At 25% retained, each method sees the same 16 measured pixels per 8 × 8 block. Dashes indicate that reconstruction was skipped on complete images.
+
+At 25% retained, Graph led Adaptive by **3.22 F1 percentage points** (95% paired image bootstrap interval +2.01 to +4.88). All repeats of an image stay together in the bootstrap. The split holds out original images. Acquisition sequence IDs were unavailable.
+
+![Location F1, precision, recall and matched localization error versus pixels retained](figures/performance.png)
+
+### Which defects are missed?
+
+At 25% retained, Adaptive matched 325 of 325 empty-column annotations across the five masks, yet missed 1,734 of 7,325 dim-column annotations. Graph matched 324 empty and 6,141 dim annotations. These counts measure how often a detector found the location. They do not measure whether it classified the occupancy correctly.
+
+![Location F1, fit acceptance and recall by reference type for all measurement budgets](figures/recovery.png)
+
+**How to interpret FSHNet.** FSHNet reconstructs the image and Adaptive detects defects in that reconstruction. The downstream fit check rejected 32 of 50 Half views at 75% retained. At 25% retained, Native passed all 50 checks but matched only 245 of 7,650 reference instances. Rejected views count as missed detections. Both adapters are reported at every sparse budget.
+
+<details>
+<summary>Compare full-field detections across all five sparse budgets</summary>
+
+![Image 1 with matches, extra calls and misses across methods and budgets](figures/full-field.png)
+
+Each row shows one measurement budget for the same field and mask replicate. Turquoise marks matches, orange marks extra calls and pink marks misses. The complete image provides visual context only. Open the [full-size figure](figures/full-field.png) to inspect individual sites.
+
+</details>
+
+The [executed notebook](colab.ipynb) includes additional figures and candidate annotation disagreements. All scores use the original annotations. The [benchmark revision used for this run](https://github.com/ZurvanAkarna/sparse-stem-defect-detection/tree/5837703ec730777a9ab427e46a3b6644cfffa7fd) records the inference and scoring code.
+
+## Reproduce the benchmark
+
 Choose **Runtime → Run all** in [colab.ipynb](colab.ipynb). The notebook clones this public repository, tests the code, runs inference and downloads **WSe2-results.zip**. Approve the Google Drive prompt to persist progress. The included graph weights avoid retraining. A GPU is optional. The first run needs internet access.
 
 ## Resume a run
 
-Colab saves one archive per complete view under **My Drive → WSe2-benchmark → run fingerprint**. After a disconnect, select the same runtime type and run all cells again. A view is one image, retained fraction and replicate. Interrupted views restart. The script reuses completed views when Python sources, weights, asset digests, settings, device type and recorded software versions match. The final **WSe2-results.zip** is saved alongside the checkpoints. This is the file to attach to a GitHub Release.
+Colab saves one archive per complete view under **My Drive → WSe2-benchmark → run fingerprint**. After a disconnect, select the same runtime type and run all cells again. A view is one image, retained fraction and replicate. Interrupted views restart. The script reuses completed views when Python sources, weights, asset digests, settings, device type and recorded software versions match. The final **WSe2-results.zip** is saved alongside the checkpoints.
 
 Local runs use the checkpoints directory by default. Set WSE2_STORE to choose a different persistent folder. See [checkpoints.py](checkpoints.py).
 
@@ -37,7 +79,7 @@ The organizers allow reproducible sampling patterns with equal measurement budge
 | Train | 4, 7, 17, 27, 34, 39, 48, 58, 59, 60, 72, 75, 77, 89, 93 |
 | Calibrate | 78, 86, 96 |
 | Previous development examples | 24, 25, 33, 41, 45, 50 |
-| **New evaluation** | **1, 9, 13, 16, 22, 29, 32, 42, 47, 51** |
+| **Held-out evaluation** | **1, 9, 13, 16, 22, 29, 32, 42, 47, 51** |
 
 All 45 image IDs in the previous archive, including unused development and additional fields, are excluded from evaluation. All 55 original image hashes are distinct. Run `python audit_split.py` to reproduce the [translation screen](overlap.csv). The screen uses block averaging, background removal, spectral clipping and maximum normalized circular cross-correlation. The highest value was 0.273 on a scale where a duplicate scores 1. This cannot exclude partial overlap, rotations or related acquisitions. Sequence identifiers were unavailable. Interpret the split as image-level only.
 
@@ -57,7 +99,7 @@ The CSV column rate is the retained fraction (0.25 means 25% retained). The grap
 - `results/summary.csv` reports pooled detection F1, precision, recall, matched localization RMSE and rejection counts. Each sparse reference appears five times in pooled counts.
 - `by_mask.csv` pools each replicate over images. The summary includes the mean and sample SD of those five F1 values. The intact SD is undefined.
 - `by_view.csv` and `events.csv` show failures and individual matches.
-- `performance.png` covers the primary sweep. The map, inputs, contrast and blinded review figures use replicate zero at 25% retained.
+- `performance.png` covers the primary sweep. The standard map, inputs, contrast and blinded review figures use replicate zero at 25% retained. The additional notebook cells generate comparisons across all sparse budgets in `additional_figures/`.
 
 ## Reading the code
 
