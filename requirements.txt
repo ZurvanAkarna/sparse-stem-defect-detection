@@ -1,0 +1,7 @@
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+Pillow==13.0.0
+matplotlib==3.10.8
+threadpoolctl==3.6.0
+torch==2.9.1
