@@ -31,16 +31,16 @@ At 25% retained, Graph led Adaptive by **3.22 F1 percentage points** (95% paired
 
 At 25% retained, Adaptive matched 325 of 325 empty-column annotations across the five masks, yet missed 1,734 of 7,325 dim-column annotations. Graph matched 324 empty and 6,141 dim annotations. These counts measure how often a detector found the location. They do not measure whether it classified the occupancy correctly.
 
-![Location F1, fit acceptance and recall by reference type for all measurement budgets](figures/recovery.png)
+![Location F1, fit acceptance and recall by reference type for all measurement budgets](recovery.png)
 
 **How to interpret FSHNet.** FSHNet reconstructs the image and Adaptive detects defects in that reconstruction. The downstream fit check rejected 32 of 50 Half views at 75% retained. At 25% retained, Native passed all 50 checks but matched only 245 of 7,650 reference instances. Rejected views count as missed detections. Both adapters are reported at every sparse budget.
 
 <details>
 <summary>Compare full-field detections across all five sparse budgets</summary>
 
-![Image 1 with matches, extra calls and misses across methods and budgets](figures/full-field.png)
+![Image 1 with matches, extra calls and misses across methods and budgets](full-field.png)
 
-Each row shows one measurement budget for the same field and mask replicate. Turquoise marks matches, orange marks extra calls and pink marks misses. The complete image provides visual context only. Open the [full-size figure](figures/full-field.png) to inspect individual sites.
+Each row shows one measurement budget for the same field and mask replicate. Turquoise marks matches, orange marks extra calls and pink marks misses. The complete image provides visual context only. Open the [full-size figure](full-field.png) to inspect individual sites.
 
 </details>
 
